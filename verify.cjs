@@ -103,7 +103,9 @@ for (const k of Object.keys(KS.lgr22)) {
 
 /* ---------- husregler ---------- */
 kolla(kod.includes('https://www.skolappar.org/kotten.js'), 'kotten.js-skriptet saknas');
-kolla(!/href="https?:\/\/(?!www\.skolappar\.org)/.test(kod), 'länk ut ur appen hittad');
+/* canonical, og:url och delningsbild (appens egen adress och katalogens bild) och länken till katalogsidan är metadata och länkar, inget som laddas */
+const DELNING = /(href|content)="https:\/\/(klockstigen|www)\.skolappar\.org\/[^"]*"/g;
+kolla(!/href="https?:\/\/(?!www\.skolappar\.org)/.test(kod.replace(DELNING, '')), 'länk ut ur appen hittad');
 kolla(!/fonts\.googleapis|cdn\.jsdelivr|unpkg\.com/.test(kod), 'tredjeparts-CDN hittad');
 kolla(/lang="sv"/.test(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8')), 'lang="sv" saknas');
 kolla(fs.existsSync(path.join(PUB, 'ljud', 'rosten.js')), 'ljud/rosten.js saknas');
