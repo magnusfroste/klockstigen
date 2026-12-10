@@ -23,16 +23,6 @@ function saga(text) {
   if (window.__rost && S.ljud) window.__rost(text);
   else if (!window.__rost) console.warn('saknar mp3:', text);
 }
-function lasTid(text, minMs, fardig) {
-  saga(text);
-  const start = Date.now();
-  const min = minMs || 1200;
-  (function vanta() {
-    const spelar = window.__rostSpelar && window.__rostSpelar();
-    if ((Date.now() - start >= min && !spelar) || Date.now() - start > 5000) fardig();
-    else setTimeout(vanta, 150);
-  })();
-}
 
 /* ---------- Kotten: egen SVG med fem uttryck ---------- */
 function kotten(uttryck) {
@@ -144,6 +134,7 @@ function nasta() {
   const niva = nivaObj(S.niva);
   $('fraga').textContent = '';
   $('forklaring').textContent = '';
+  $('nastarad').hidden = true;
   $('svarsrad').innerHTML = '';
   $('klarrad').hidden = true;
   $('bandrad').hidden = true;
@@ -212,7 +203,13 @@ function rattSvar(knapp) {
   $('stjarnText').textContent = String(S.stjarnor);
   $('forklaring').textContent = (stjarna ? '★ ' : '') + forkl;
   saga(KS.fraser.ratt);
-  window.setTimeout(() => lasTid(forkl, 1200, nasta), 900);
+  saga(forkl);
+  visaNasta();
+}
+/* Nästa: rösten får läsa klart förklaringen tills eleven trycker. Ingen klocka går vidare. */
+function visaNasta() {
+  $('nastarad').hidden = false;
+  $('nasta').scrollIntoView({ block: 'nearest' });
 }
 function felSvar(knapp) {
   S.prov++;
@@ -301,6 +298,7 @@ function koppla() {
     k.addEventListener('click', () => { S.stjarnor = 0; $('stjarnText').textContent = '0'; startaNiva(tal2(k.dataset.niva)); });
   });
   $('klar').addEventListener('click', svaraKlar);
+  $('nasta').addEventListener('click', () => { if (S.klar) nasta(); });
   $('igen').addEventListener('click', () => { S.stjarnor = 0; $('stjarnText').textContent = '0'; startaNiva(1); });
   kopplaDraKlocka();
   document.addEventListener('keydown', e => {
@@ -309,7 +307,6 @@ function koppla() {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); stallTill(S.stallMinut - 5); }
     if (e.key === 'Enter') { e.preventDefault(); svaraKlar(); }
   });
-  document.addEventListener('pointerdown', () => { if (window.__rostVakna) window.__rostVakna(); }, { once: true });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
